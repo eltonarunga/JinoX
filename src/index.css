@@ -11,31 +11,57 @@
   --paper: #ffffff;         /* Pure crisp white */
   --cream: #f4f4f5;         /* Neutral light gray surface */
   --rust: #3f3f46;          /* Medium dark zinc rule / accent */
-  --rust-light: #e4e4e7;    /* Subtle light zinc border */
   --gold: #a1a1aa;          /* Subtle neutral gray eyebrow text */
-  --jade: #18181b;          /* Dark zinc surface */
-  --jade-light: #d4d4d8;    /* Light zinc element */
-  --muted: #71717a;         /* Secondary descriptive text */
+  --muted: #52525b;         /* Secondary descriptive text (AA+ contrast) */
   --rule: #e4e4e7;          /* Crisp neutral hairline borders */
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+/* ==========================================================================
+   SKIP LINK (ACCESSIBILITY)
+   ========================================================================== */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 120;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 10px 16px;
+  border: 1px solid #ffffff;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
 }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'Syne', sans-serif;
-  font-size: 15px;
-  line-height: 1.7;
-  overflow-x: hidden;
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 /* ==========================================================================
@@ -47,16 +73,18 @@ body {
   left: 0;
   width: 100%;
   height: 3px;
-  background: transparent;
+  background: rgba(9, 9, 11, 0.18);
   z-index: 100;
   pointer-events: none;
 }
 
 .reading-progress-bar {
   height: 100%;
+  width: 100%;
   background: #ffffff;
-  width: 0%;
-  transition: width 0.1s ease-out;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 /* ==========================================================================
@@ -78,12 +106,14 @@ body {
   justify-content: space-between;
   transform: translateY(-100%);
   opacity: 0;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  visibility: hidden;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.25s ease;
 }
 
 .sticky-nav.visible {
   transform: translateY(0);
   opacity: 1;
+  visibility: visible;
 }
 
 .nav-brand-group {
@@ -127,14 +157,21 @@ body {
 .nav-link {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.68);
   text-decoration: none;
   letter-spacing: 0.06em;
-  transition: color 0.15s ease;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link.active {
   color: #ffffff;
+}
+
+.nav-link.active {
+  border-bottom-color: #ffffff;
 }
 
 .nav-actions {
@@ -227,7 +264,7 @@ body {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.12em;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.65);
   text-transform: uppercase;
 }
 
@@ -341,13 +378,17 @@ body {
 .mvp-primary-btn:hover {
   background: #e4e4e7;
   color: #000000;
-  border-color: #ffffff;
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(255, 255, 255, 0.25);
 }
 
 .mvp-primary-btn:active {
   transform: translateY(0);
+}
+
+.mvp-primary-btn-sm {
+  padding: 8px 18px;
+  font-size: 12px;
 }
 
 /* Live Pulse Indicator (Black core on White button) */
@@ -400,7 +441,6 @@ body {
 
 .read-article-btn:hover {
   background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
   border-color: rgba(255, 255, 255, 0.5);
 }
 
@@ -458,7 +498,7 @@ body {
   font-size: 9px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.62);
 }
 
 .cover-bottom {
@@ -476,7 +516,7 @@ body {
   font-size: 9px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.62);
 }
 
 /* ==========================================================================
@@ -500,7 +540,6 @@ body {
 .toc h2 {
   font-size: 24px;
   margin-bottom: 24px;
-  margin-top: 0;
 }
 
 .toc-list {
@@ -599,11 +638,6 @@ p {
   color: var(--ink);
 }
 
-.callout-green {
-  border-left-color: var(--ink);
-  background: var(--cream);
-}
-
 /* ==========================================================================
    LIVE MVP SPOTLIGHT CARD (BLACK & WHITE HIGH CONTRAST)
    ========================================================================== */
@@ -658,15 +692,18 @@ p {
 .mvp-url-label {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .mvp-spotlight-title {
   font-family: 'DM Serif Display', serif;
   font-size: 26px;
+  font-weight: 400;
   color: #ffffff;
   margin-bottom: 12px;
+  margin-top: 0;
   line-height: 1.25;
+  scroll-margin-top: 80px;
 }
 
 .mvp-spotlight-desc {
@@ -706,7 +743,7 @@ p {
 
 .mvp-feature-desc {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.72);
   line-height: 1.5;
   margin-bottom: 0;
 }
@@ -1037,7 +1074,7 @@ p {
    ========================================================================== */
 .footer {
   background: var(--ink);
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.68);
   padding: 48px 60px;
   display: flex;
   justify-content: space-between;
@@ -1075,6 +1112,10 @@ p {
   color: #ffffff;
 }
 
+.footer-sep {
+  color: rgba(255, 255, 255, 0.2);
+}
+
 .footer-meta {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 9px;
@@ -1105,12 +1146,14 @@ p {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   transition: all 0.2s ease;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(16px);
   pointer-events: none;
 }
 
 .back-to-top-btn.visible {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
   pointer-events: auto;
 }
@@ -1137,6 +1180,39 @@ p {
 .cover-body > *:nth-child(3) { animation-delay: 0.3s; }
 .cover-body > *:nth-child(4) { animation-delay: 0.4s; }
 .cover-body > *:nth-child(5) { animation-delay: 0.5s; }
+.cover-body > *:nth-child(6) { animation-delay: 0.6s; }
+
+/* KEYBOARD FOCUS ACCESSIBILITY */
+.mvp-primary-btn:focus-visible,
+.read-article-btn:focus-visible,
+.share-copy-btn:focus-visible,
+.nav-brand-logo:focus-visible,
+.nav-link:focus-visible,
+.footer-link:focus-visible,
+.back-to-top-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.toc-list a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cover-body > *,
+  .live-pulse-ring {
+    animation: none !important;
+  }
+  .reading-progress-bar,
+  .sticky-nav,
+  .back-to-top-btn {
+    transition: none !important;
+  }
+}
 
 /* RESPONSIVE DESIGN */
 @media (max-width: 1024px) {
@@ -1183,5 +1259,5 @@ p {
 @media print {
   .cover { min-height: auto; page-break-after: always; }
   .doc { padding: 40px 32px; }
-  .sticky-nav, .back-to-top-btn, .reading-progress-track { display: none !important; }
+  .skip-link, .sticky-nav, .back-to-top-btn, .reading-progress-track { display: none !important; }
 }
